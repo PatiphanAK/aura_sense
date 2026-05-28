@@ -279,6 +279,11 @@ export function useMicStream() {
         error.value = err instanceof Error ? err.message : "เชื่อมต่อ MQTT ไม่สำเร็จ";
       });
 
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error(
+          "ไมโครโฟนใช้งานได้เฉพาะบน HTTPS หรือ localhost — เปิดผ่าน https:// แล้วลองอีกครั้ง",
+        );
+      }
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
       // Ask for a 16 kHz context so the worklet hands us model-rate audio

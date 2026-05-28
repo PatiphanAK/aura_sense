@@ -56,6 +56,11 @@ export function useDecibelMeter() {
     if (recording.value) return;
     error.value = null;
     try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error(
+          "ไมโครโฟนใช้งานได้เฉพาะบน HTTPS หรือ localhost — เปิดผ่าน https:// แล้วลองอีกครั้ง",
+        );
+      }
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioCtx = new AudioContext();
       source = audioCtx.createMediaStreamSource(stream);

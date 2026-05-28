@@ -5,6 +5,7 @@ import vueJsx from "@vitejs/plugin-vue-jsx";
 import vueDevTools from "vite-plugin-vue-devtools";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import basicSsl from "@vitejs/plugin-basic-ssl";
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }) => {
       vueJsx(),
       vueDevTools(),
       tailwindcss(),
+      basicSsl(),
       VitePWA({
         registerType: "autoUpdate",
         includeAssets: ["favicon.ico", "icon.png"],
@@ -60,6 +62,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      host: true,
       proxy: {
         // Forward the app's "/vm" base to VictoriaMetrics so the browser avoids
         // cross-origin / mixed-content blocks when fetching sensor metrics.
