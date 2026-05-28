@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted, watch } from "vue";
+import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useSleepStore } from "@/stores/sleep";
 import AppIcon from "@/components/AppIcon.vue";
-import { fetchSleepQuality } from "@/services/sleepQuality";
+import SleepQualityCard from "@/components/SleepQualityCard.vue";
 
 const sleep = useSleepStore();
 const { week, avgHours, avgScore, bestNight } = storeToRefs(sleep);
@@ -24,40 +24,6 @@ const stats = computed(() => [
     sub: bestNight.value.label,
   },
 ]);
-
-// ── Live sleep-quality score (single value from /yum/yum1/) ───────────────
-const WINDOW_OPTIONS = [1, 4, 7, 10] as const;
-const windowHours = ref<number>(10);
-const REFRESH_MS = 30_000;
-
-const latestQuality = ref<number | null>(null);
-let qualityCtrl: AbortController | null = null;
-let qualityTimer: number | undefined;
-
-async function loadQuality() {
-  qualityCtrl?.abort();
-  qualityCtrl = new AbortController();
-  try {
-    const r = await fetchSleepQuality(windowHours.value, qualityCtrl.signal);
-    latestQuality.value = r.value;
-  } catch {
-    // Silent: the card only shows the score.
-  }
-}
-
-watch(windowHours, () => {
-  latestQuality.value = null;
-  loadQuality();
-});
-
-onMounted(() => {
-  loadQuality();
-  qualityTimer = window.setInterval(loadQuality, REFRESH_MS);
-});
-onUnmounted(() => {
-  clearInterval(qualityTimer);
-  qualityCtrl?.abort();
-});
 </script>
 
 <template>
@@ -82,32 +48,11 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- Live sleep-quality score from /yum1/ -->
-    <section
-      class="mb-6 flex flex-col items-center gap-4 rounded-3xl border border-border bg-surface p-8"
-    >
-      <div v-if="latestQuality !== null" class="text-6xl font-extrabold tabular-nums text-accent">
-        {{ Math.round(latestQuality) }}
-      </div>
-      <div v-else class="text-4xl font-bold text-faint">—</div>
-
-      <div class="flex flex-wrap justify-center gap-2">
-        <button
-          v-for="w in WINDOW_OPTIONS"
-          :key="w"
-          type="button"
-          class="rounded-full px-3 py-1 text-xs font-medium transition active:scale-95"
-          :class="
-            windowHours === w
-              ? 'bg-accent text-white shadow shadow-accent/30'
-              : 'border border-border text-muted hover:text-text'
-          "
-          @click="windowHours = w"
-        >
-          {{ w }} ชม.
-        </button>
-      </div>
-    </section>
+    <!-- Live sleep-quality scores. Add another card per endpoint as it ships. -->
+    <div class="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <SleepQualityCard endpoint="yum1" title="คะแนนการนอน · yum1" />
+      <SleepQualityCard endpoint="yum2" title="คะแนนการนอน · yum2" />
+    </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
       <!-- Weekly chart -->

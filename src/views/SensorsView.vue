@@ -19,11 +19,17 @@ const METRICS: MetricMeta[] = [
   { key: "sensor_temp_value", label: "อุณหภูมิ", emoji: "🌡️", unit: "°C", digits: 1 },
   { key: "sensor_humidity_value", label: "ความชื้น", emoji: "💧", unit: "%", digits: 1 },
   { key: "sensor_pressure_value", label: "ความกดอากาศ", emoji: "🔽", unit: "hPa", digits: 1 },
-  { key: "sensor_altitude_value", label: "ความสูง", emoji: "⛰️", unit: "ม.", digits: 1 },
+  {
+    key: "sensor_altitude_value",
+    label: "ความสูงจากระดับน้ำทะเล",
+    emoji: "⛰️",
+    unit: "ม.",
+    digits: 1,
+  },
   { key: "sensor_light_value", label: "แสงสว่าง", emoji: "💡", unit: "lx", digits: 0 },
   {
     key: "sensor_snoring_prob_value",
-    label: "โอกาสกรน",
+    label: "ความมั่นใจว่าเสียงนี้เป็นเสียงกรน",
     emoji: "😴",
     unit: "%",
     digits: 0,
@@ -277,7 +283,9 @@ function hms(t: number) {
           <div class="flex items-center gap-2">
             <span class="text-xl">🔊</span>
             <h2 class="font-semibold">เสียงรอบตัว</h2>
-            <span class="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">
+            <span
+              class="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent"
+            >
               อุปกรณ์
             </span>
           </div>
@@ -307,14 +315,11 @@ function hms(t: number) {
           </p>
         </div>
 
-        <div
-          v-if="dbSummary"
-          class="mt-2 flex items-center justify-between text-[11px] text-faint"
-        >
+        <div v-if="dbSummary" class="mt-2 flex items-center justify-between text-[11px] text-faint">
           <span>{{ hms(dbSummary.first.t) }}</span>
           <span class="text-muted">
-            ต่ำ {{ dbSummary.min.toFixed(1) }} · เฉลี่ย {{ dbSummary.avg.toFixed(1) }} ·
-            สูง {{ dbSummary.max.toFixed(1) }} dB
+            ต่ำ {{ dbSummary.min.toFixed(1) }} · เฉลี่ย {{ dbSummary.avg.toFixed(1) }} · สูง
+            {{ dbSummary.max.toFixed(1) }} dB
           </span>
           <span>{{ hms(dbSummary.last.t) }}</span>
         </div>

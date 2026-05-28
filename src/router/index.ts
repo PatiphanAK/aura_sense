@@ -31,6 +31,11 @@ const router = createRouter({
       component: () => import("@/views/SleepView.vue"),
     },
     {
+      path: "/fengshui",
+      name: "fengshui",
+      component: () => import("@/views/FengShuiView.vue"),
+    },
+    {
       path: "/settings",
       name: "settings",
       component: () => import("@/views/SettingsView.vue"),

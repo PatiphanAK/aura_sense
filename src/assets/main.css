@@ -81,6 +81,20 @@
   color-scheme: light;
 }
 
+/* Dark — deep slate with vibrant lavender accents. */
+[data-theme="dark"] {
+  --c-bg: #0d0b1a;
+  --c-surface: #181530;
+  --c-surface2: #221d40;
+  --c-border: #2a2550;
+  --c-text: #ecebff;
+  --c-muted: #9a96c4;
+  --c-faint: #5e5a8a;
+  --c-accent: #a78bfa;
+  --c-accent2: #c084fc;
+  color-scheme: dark;
+}
+
 html {
   background: var(--c-bg);
 }

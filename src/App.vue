@@ -16,6 +16,7 @@ const navItems = [
   { name: "dashboard", icon: "dashboard", label: "แดชบอร์ด" },
   { name: "sensors", icon: "activity", label: "เซ็นเซอร์" },
   { name: "sleep", icon: "moon", label: "นอน" },
+  { name: "fengshui", icon: "compass", label: "ฮวงจุ้ย" },
   { name: "settings", icon: "settings", label: "ตั้งค่า" },
 ];
 

@@ -13,7 +13,7 @@ const theme = useThemeStore();
 const router = useRouter();
 
 const { coords, status, error, updatedAt } = storeToRefs(location);
-const { periodLabel, sunrise, sunset, source } = storeToRefs(theme);
+const { periodLabel, sunrise, sunset, source, darkMode } = storeToRefs(theme);
 
 const prefs = ref([
   { id: "bedtime", icon: "bell", label: "แจ้งเตือนเวลานอน", on: true },
@@ -86,10 +86,35 @@ function logout() {
             <span class="font-medium">
               {{ periodLabel }}
               <span class="text-faint">
-                · {{ source === "sun" ? "ตามแสงอาทิตย์" : "ตามเวลาเครื่อง" }}
+                ·
+                {{
+                  darkMode
+                    ? "บังคับโหมดมืด"
+                    : source === "sun"
+                      ? "ตามแสงอาทิตย์"
+                      : "ตามเวลาเครื่อง"
+                }}
               </span>
             </span>
           </div>
+
+          <button
+            type="button"
+            class="mb-4 flex w-full items-center gap-3 rounded-2xl border border-border px-3 py-3 text-left transition active:bg-surface2"
+            @click="theme.toggleDarkMode()"
+          >
+            <AppIcon name="moon" class="h-5 w-5 text-accent" />
+            <span class="flex-1 text-sm">โหมดมืด</span>
+            <span
+              class="h-6 w-10 rounded-full p-0.5 transition"
+              :class="darkMode ? 'bg-accent' : 'bg-border'"
+            >
+              <span
+                class="block h-5 w-5 rounded-full bg-white transition-transform"
+                :class="darkMode ? 'translate-x-4' : ''"
+              />
+            </span>
+          </button>
 
           <div class="mb-4 flex items-center justify-between text-sm">
             <span class="text-muted">สถานะ GPS</span>

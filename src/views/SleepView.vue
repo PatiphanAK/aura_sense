@@ -50,9 +50,7 @@ const display = computed(() => {
 const GOAL_SECONDS = 8 * 3600;
 const RING_CIRCUMFERENCE = 2 * Math.PI * 120;
 const progress = computed(() => Math.min(elapsed.value / GOAL_SECONDS, 1));
-const ringDash = computed(
-  () => `${progress.value * RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`,
-);
+const ringDash = computed(() => `${progress.value * RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`);
 
 // Precomputed `0.5 + 0.5 * sin(i)` for the 5 mic-wave bars so the template
 // doesn't recompute sin() every audio-level tick (~60 Hz × 5 bars).
@@ -482,11 +480,7 @@ const mlPredictionNote = computed(() => {
       <h1 class="text-2xl font-bold">🌙 โหมดการนอน</h1>
       <p class="text-sm text-muted">
         {{
-          !tracking
-            ? "✅ พร้อมเริ่มบันทึก"
-            : paused
-              ? "⏸ พักไว้ชั่วคราว"
-              : "🔴 กำลังติดตามการนอน…"
+          !tracking ? "✅ พร้อมเริ่มบันทึก" : paused ? "⏸ พักไว้ชั่วคราว" : "🔴 กำลังติดตามการนอน…"
         }}
       </p>
     </header>
@@ -812,7 +806,7 @@ const mlPredictionNote = computed(() => {
           <div v-if="sunlightForecast?.start" class="space-y-3">
             <div class="flex items-end justify-between">
               <div>
-                <p class="text-xs text-muted">เริ่มมีแสง</p>
+                <p class="text-xs text-muted">เริ่มมีแสงที่เส้นขอบฟ้า</p>
                 <p class="font-mono text-3xl font-bold tabular-nums">
                   {{ fmtTime(sunlightForecast.start) }}
                 </p>
@@ -880,18 +874,13 @@ const mlPredictionNote = computed(() => {
         </h3>
         <p class="mt-1 text-center text-xs text-muted">เลือก 1 ถึง 5 ดาว</p>
 
-        <div
-          class="mt-5 flex items-center justify-center gap-2"
-          @mouseleave="hoverRating = null"
-        >
+        <div class="mt-5 flex items-center justify-center gap-2" @mouseleave="hoverRating = null">
           <button
             v-for="i in [1, 2, 3, 4, 5] as Rating[]"
             :key="i"
             type="button"
             class="text-4xl transition active:scale-90"
-            :class="
-              i <= (hoverRating ?? userRating ?? 0) ? 'text-amber-300' : 'text-border'
-            "
+            :class="i <= (hoverRating ?? userRating ?? 0) ? 'text-amber-300' : 'text-border'"
             :aria-label="`${i} ดาว`"
             @mouseenter="hoverRating = i"
             @focus="hoverRating = i"

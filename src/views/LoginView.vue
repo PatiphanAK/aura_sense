@@ -35,12 +35,11 @@ async function onSubmit() {
   >
     <div class="mx-auto w-full max-w-sm">
       <div class="mb-10 text-center">
-        <div
-          class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-accent2 shadow-lg shadow-accent/30"
-        >
-          <AppIcon name="moon" class="h-8 w-8 text-white" />
-        </div>
-        <h1 class="text-2xl font-bold tracking-tight">Aura Sense</h1>
+        <img
+          src="/icon.png"
+          alt="aura sense"
+          class="mx-auto mb-4 h-32 w-auto object-contain"
+        />
         <p class="mt-1 text-sm text-muted">🌙 ติดตามการนอน · 🏠 บ้านอัจฉริยะ</p>
       </div>
 
