@@ -3,6 +3,8 @@ import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { queryRange, type MetricPoint } from "@/services/metrics";
 import SensorChart from "@/components/SensorChart.vue";
 import { useDecibelMeter } from "@/composables/useDecibelMeter";
+import { useWeatherStore } from "@/stores/weather";
+import { useLocationStore } from "@/stores/location";
 
 interface MetricMeta {
   key: string;
@@ -15,9 +17,11 @@ interface MetricMeta {
 }
 
 // The series queried in .claude/sensor.txt.
+// Humidity is intentionally omitted here — the indoor sensor doesn't expose
+// it, so the humidity card below pulls outdoor humidity from Open-Meteo via
+// the GPS-driven weather store instead.
 const METRICS: MetricMeta[] = [
   { key: "sensor_temp_value", label: "อุณหภูมิ", emoji: "🌡️", unit: "°C", digits: 1 },
-  { key: "sensor_humidity_value", label: "ความชื้น", emoji: "💧", unit: "%", digits: 1 },
   { key: "sensor_pressure_value", label: "ความกดอากาศ", emoji: "🔽", unit: "hPa", digits: 1 },
   {
     key: "sensor_altitude_value",
@@ -159,6 +163,14 @@ function fmt(m: MetricMeta, v: number) {
   return (m.percent ? v * 100 : v).toFixed(m.digits);
 }
 
+// ── Outdoor humidity (GPS → Open-Meteo) ───────────────────────────────────
+// The indoor sensor doesn't report humidity, so this card falls back to the
+// outdoor reading for the user's GPS location — a single current-conditions
+// value, not a series, hence no chart.
+const weather = useWeatherStore();
+const location = useLocationStore();
+const outdoorHumidity = computed(() => weather.current?.humidity ?? null);
+
 // ── Ambient sound (on-device dB meter) ────────────────────────────────────
 // Unlike the other cards, this metric is measured on the device's microphone
 // rather than queried from the backend — same pipeline the sleep view uses
@@ -274,6 +286,79 @@ function hms(t: number) {
             สูง {{ fmt(m, summaries[m.key]!.max) }} {{ m.unit }}
           </span>
           <span>{{ hms(summaries[m.key]!.last.t) }}</span>
+        </div>
+      </section>
+
+      <!-- Outdoor humidity: GPS → Open-Meteo, since the indoor sensor lacks it. -->
+      <section class="rounded-3xl border border-border bg-surface p-5">
+        <div class="mb-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💧</span>
+            <h2 class="font-semibold">ความชื้น</h2>
+            <span
+              class="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent"
+            >
+              กลางแจ้ง
+            </span>
+          </div>
+          <div v-if="outdoorHumidity !== null" class="text-right">
+            <span class="text-2xl font-bold tabular-nums">
+              {{ outdoorHumidity.toFixed(0) }}
+            </span>
+            <span class="ml-1 text-sm text-muted">%</span>
+          </div>
+        </div>
+
+        <div
+          v-if="!location.hasFix"
+          class="flex h-[140px] flex-col items-center justify-center gap-2 text-sm text-faint"
+        >
+          <p>ต้องการตำแหน่ง GPS เพื่อดึงข้อมูลความชื้นกลางแจ้ง</p>
+          <button
+            type="button"
+            class="rounded-full bg-accent px-5 py-2 text-sm font-semibold text-white transition active:scale-95"
+            @click="location.request()"
+          >
+            📍 อนุญาตตำแหน่ง
+          </button>
+          <p v-if="location.error" class="text-xs text-red-400">{{ location.error }}</p>
+        </div>
+        <div
+          v-else-if="weather.loading && outdoorHumidity === null"
+          class="flex h-[140px] items-center justify-center text-sm text-muted"
+        >
+          ⏳ กำลังโหลด…
+        </div>
+        <div
+          v-else-if="weather.error"
+          class="flex h-[140px] items-center justify-center text-sm text-red-400"
+        >
+          ⚠️ {{ weather.error }}
+        </div>
+        <div
+          v-else-if="outdoorHumidity !== null"
+          class="flex h-[140px] flex-col items-center justify-center gap-1 text-faint"
+        >
+          <span class="text-5xl font-bold tabular-nums text-text">
+            {{ outdoorHumidity.toFixed(0) }}<span class="ml-1 text-2xl text-muted">%</span>
+          </span>
+          <span class="text-[11px]">
+            อ้างอิงจาก Open-Meteo · ตำแหน่ง GPS ของคุณ
+          </span>
+        </div>
+
+        <div
+          v-if="outdoorHumidity !== null && weather.fetchedAt"
+          class="mt-2 flex items-center justify-between text-[11px] text-faint"
+        >
+          <span>อัปเดต {{ hms(weather.fetchedAt) }}</span>
+          <button
+            type="button"
+            class="text-muted underline-offset-2 hover:underline"
+            @click="weather.refresh(true)"
+          >
+            ↻ รีเฟรช
+          </button>
         </div>
       </section>
 

@@ -1,14 +1,46 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { ref, computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useSleepStore } from "@/stores/sleep";
 import AppIcon from "@/components/AppIcon.vue";
 import SleepQualityCard from "@/components/SleepQualityCard.vue";
+import { useSleepQuality } from "@/composables/useSleepQuality";
 
 const sleep = useSleepStore();
 const { week, avgHours, avgScore, bestNight } = storeToRefs(sleep);
 
 const maxHours = computed(() => Math.max(...week.value.map((n) => n.hours), 8));
+
+// Each yum* card owns its own window selection; yum3 (wake-time prediction)
+// doesn't expose windowing in the UI, so we pin its query window here.
+const WINDOW_OPTIONS = [1, 4, 7, 10] as const;
+const yum1Window = ref(10);
+const yum2Window = ref(10);
+const yum3Window = ref(10);
+
+const { data: yum1Value } = useSleepQuality("yum1", yum1Window);
+const { data: yum2Value } = useSleepQuality("yum2", yum2Window);
+const { data: yum3Value } = useSleepQuality("yum3", yum3Window);
+
+/**
+ * Maps a 0–100 score to a traffic-light Tailwind class.
+ *   "higher-better" → low = red, high = green (e.g. sleep score)
+ *   "lower-better"  → low = green, high = red (e.g. disturbance score)
+ */
+function scoreColor(
+  v: number | string | null,
+  direction: "higher-better" | "lower-better",
+): string {
+  if (typeof v !== "number") return "text-faint";
+  const good = direction === "higher-better" ? v >= 70 : v <= 30;
+  const bad = direction === "higher-better" ? v < 40 : v > 70;
+  if (good) return "text-emerald-500";
+  if (bad) return "text-red-500";
+  return "text-amber-500";
+}
+
+const yum1Color = computed(() => scoreColor(yum1Value.value, "higher-better"));
+const yum2Color = computed(() => scoreColor(yum2Value.value, "lower-better"));
 
 const stats = computed(() => [
   {
@@ -50,8 +82,21 @@ const stats = computed(() => [
 
     <!-- Live sleep-quality scores. Add another card per endpoint as it ships. -->
     <div class="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <SleepQualityCard endpoint="yum1" title="คะแนนการนอน · yum1" />
-      <SleepQualityCard endpoint="yum2" title="คะแนนการนอน · yum2" />
+      <SleepQualityCard
+        title="คะแนนการนอน"
+        :value="yum1Value"
+        :value-class="yum1Color"
+        :window-options="WINDOW_OPTIONS"
+        v-model:window-hours="yum1Window"
+      />
+      <SleepQualityCard
+        title="คะแนนสิ่งรบกวน"
+        :value="yum2Value"
+        :value-class="yum2Color"
+        :window-options="WINDOW_OPTIONS"
+        v-model:window-hours="yum2Window"
+      />
+      <SleepQualityCard title="เวลาตื่นโดยประมาณ" :value="yum3Value" format="datetime" />
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">

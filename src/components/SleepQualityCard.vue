@@ -1,76 +1,57 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from "vue";
-import { fetchSleepQuality } from "@/services/sleepQuality";
-
-const props = withDefaults(
+withDefaults(
   defineProps<{
-    /** Endpoint name under /yum, e.g. "yum1", "yum2", "yum3". */
-    endpoint: string;
-    /** Optional heading shown above the score. */
+    /** Heading shown above the value. */
     title?: string;
-    /** Window-hour options offered as buttons. */
+    /** Number (score) or pre-formatted string (e.g. "16:06"); null while empty. */
+    value: number | string | null;
+    /**
+     * "score"    → render as a rounded number (default)
+     * "datetime" → render the string value as-is (e.g. "16:06")
+     */
+    format?: "score" | "datetime";
+    /** Tailwind text-colour class for the value; lets the parent tint by score. */
+    valueClass?: string;
+    /** Window-hour buttons to show under the value. Omit/empty → no buttons. */
     windowOptions?: readonly number[];
-    /** Initially selected window in hours. */
-    initialWindow?: number;
-    /** Auto-refresh interval in milliseconds. */
-    refreshMs?: number;
+    /** Currently selected window (controlled). */
+    windowHours?: number;
   }>(),
   {
     title: "",
-    windowOptions: () => [1, 4, 7, 10],
-    initialWindow: 10,
-    refreshMs: 30_000,
+    format: "score",
+    valueClass: "text-accent",
+    windowOptions: () => [],
+    windowHours: undefined,
   },
 );
 
-const windowHours = ref<number>(props.initialWindow);
-const latestQuality = ref<number | null>(null);
-let ctrl: AbortController | null = null;
-let timer: number | undefined;
-
-async function load() {
-  ctrl?.abort();
-  ctrl = new AbortController();
-  try {
-    const r = await fetchSleepQuality(props.endpoint, windowHours.value, ctrl.signal);
-    latestQuality.value = r.value;
-  } catch {
-    // Silent: the card only shows the score.
-  }
-}
-
-watch(windowHours, () => {
-  latestQuality.value = null;
-  load();
-});
-watch(
-  () => props.endpoint,
-  () => {
-    latestQuality.value = null;
-    load();
-  },
-);
-
-onMounted(() => {
-  load();
-  timer = window.setInterval(load, props.refreshMs);
-});
-onUnmounted(() => {
-  clearInterval(timer);
-  ctrl?.abort();
-});
+defineEmits<{
+  (e: "update:windowHours", hours: number): void;
+}>();
 </script>
 
 <template>
-  <section class="flex flex-col items-center gap-4 rounded-3xl border border-border bg-surface p-8">
+  <section
+    class="flex flex-col items-center gap-4 rounded-3xl border border-border bg-surface p-8"
+  >
     <h2 v-if="title" class="text-sm font-semibold text-muted">{{ title }}</h2>
 
-    <div v-if="latestQuality !== null" class="text-6xl font-extrabold tabular-nums text-accent">
-      {{ Math.round(latestQuality) }}
-    </div>
+    <template v-if="value !== null">
+      <div
+        v-if="format === 'datetime'"
+        class="text-5xl font-extrabold tabular-nums"
+        :class="valueClass"
+      >
+        {{ value }}
+      </div>
+      <div v-else class="text-6xl font-extrabold tabular-nums" :class="valueClass">
+        {{ typeof value === "number" ? Math.round(value) : value }}
+      </div>
+    </template>
     <div v-else class="text-4xl font-bold text-faint">—</div>
 
-    <div class="flex flex-wrap justify-center gap-2">
+    <div v-if="windowOptions.length" class="flex flex-wrap justify-center gap-2">
       <button
         v-for="w in windowOptions"
         :key="w"
@@ -81,7 +62,7 @@ onUnmounted(() => {
             ? 'bg-accent text-white shadow shadow-accent/30'
             : 'border border-border text-muted hover:text-text'
         "
-        @click="windowHours = w"
+        @click="$emit('update:windowHours', w)"
       >
         {{ w }} ชม.
       </button>

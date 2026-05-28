@@ -32,12 +32,13 @@ onUnmounted(() => theme.stop());
       v-if="showNav"
       class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface/80 backdrop-blur-md md:flex"
     >
-      <div class="flex items-center justify-center px-6 py-6">
-        <img
-          src="/icon.png"
-          alt="aura sense"
-          class="h-20 w-auto object-contain"
-        />
+      <div class="flex items-center justify-center gap-3 px-6 py-8">
+        <img src="/icon.png" alt="aura sense" class="h-16 w-auto object-contain" />
+        <h1
+          class="bg-gradient-to-br from-accent to-accent2 bg-clip-text text-2xl font-semibold tracking-tight text-transparent"
+        >
+          Aura<span class="font-light"> Sense</span>
+        </h1>
       </div>
       <nav class="flex-1 space-y-1 px-3">
         <RouterLink
