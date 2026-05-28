@@ -183,7 +183,7 @@ function logout() {
           🚪 ออกจากระบบ
         </button>
 
-        <p class="text-center text-xs text-faint">SleepSmart · เดโม่ PWA · v1.0</p>
+        <p class="text-center text-xs text-faint">Aura Sense · เดโม่ PWA · v1.0</p>
       </div>
     </div>
   </div>

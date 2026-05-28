@@ -122,7 +122,7 @@ const activeCount = computed(() => devices.value.filter((d) => d.on).length);
     <!-- Smart home devices -->
     <section>
       <div class="mb-3 flex items-center justify-between">
-        <h2 class="text-lg font-semibold">🛏️ อุปกรณ์ห้องนอน</h2>
+        <h2 class="text-lg font-semibold">อุปกรณ์ห้องนอน</h2>
         <span class="text-sm text-muted">🟢 เปิดอยู่ {{ activeCount }}</span>
       </div>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

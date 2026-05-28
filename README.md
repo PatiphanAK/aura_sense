@@ -1,6 +1,6 @@
-# SleepSmart 🌙
+# Aura Sense 🌙
 
-**SleepSmart** is a Progressive Web App (PWA) designed for advanced sleep tracking and smart home environment monitoring. It combines real-time sensor data, machine learning for snoring detection, and a rule-based scoring system to provide comprehensive insights into sleep quality.
+**Aura Sense** is a Progressive Web App (PWA) designed for advanced sleep tracking and smart home environment monitoring. It combines real-time sensor data, machine learning for snoring detection, and a rule-based scoring system to provide comprehensive insights into sleep quality.
 
 ## 🚀 Key Features
 
@@ -52,7 +52,7 @@ The final **Sleep Quality Score** is a weighted average of these sub-scores, pro
 
 ## 🤖 Machine Learning
 
-SleepSmart includes a specialized audio processing pipeline:
+Aura Sense includes a specialized audio processing pipeline:
 -   **FFT & MFCC:** For feature extraction from real-time audio.
 -   **HMM (Hidden Markov Model):** For classifying snoring sounds.
 -   **SGD Regressor:** Used for predicting sunlight delays and other environmental trends.
@@ -86,7 +86,7 @@ The app uses environment variables for configuration:
 -   `VITE_METRICS_TARGET`: URL for the metrics backend (e.g., VictoriaMetrics).
 
 ## 📱 PWA Features
-SleepSmart is configured as a standalone PWA. It can be installed directly from the browser on supported devices, providing a native-like experience with an app icon on the home screen.
+Aura Sense is configured as a standalone PWA. It can be installed directly from the browser on supported devices, providing a native-like experience with an app icon on the home screen.
 
 ---
 *Developed as a demo for Sleep Tracking and Smart Home Integration.*

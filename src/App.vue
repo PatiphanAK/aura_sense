@@ -31,13 +31,12 @@ onUnmounted(() => theme.stop());
       v-if="showNav"
       class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface/80 backdrop-blur-md md:flex"
     >
-      <div class="flex items-center gap-3 px-6 py-6">
-        <div
-          class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent2 text-white shadow-lg shadow-accent/30"
-        >
-          <AppIcon name="moon" class="h-5 w-5" />
-        </div>
-        <span class="text-lg font-bold tracking-tight">SleepSmart</span>
+      <div class="flex items-center justify-center px-6 py-6">
+        <img
+          src="/icon.png"
+          alt="aura sense"
+          class="h-20 w-auto object-contain"
+        />
       </div>
       <nav class="flex-1 space-y-1 px-3">
         <RouterLink
@@ -55,7 +54,7 @@ onUnmounted(() => theme.stop());
           {{ item.label }}
         </RouterLink>
       </nav>
-      <p class="px-6 py-5 text-xs text-faint">SleepSmart · เดโม่ PWA · v1.0</p>
+      <p class="px-6 py-5 text-xs text-faint">Aura Sense · เดโม่ PWA · v1.0</p>
     </aside>
 
     <!-- Main content -->

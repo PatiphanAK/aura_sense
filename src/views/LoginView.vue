@@ -31,10 +31,7 @@ async function onSubmit() {
 <template>
   <div
     class="flex min-h-screen flex-col justify-center px-6 py-12"
-    style="
-      background:
-        radial-gradient(120% 80% at 50% 0%, var(--c-surface2) 0%, var(--c-bg) 60%);
-    "
+    style="background: radial-gradient(120% 80% at 50% 0%, var(--c-surface2) 0%, var(--c-bg) 60%)"
   >
     <div class="mx-auto w-full max-w-sm">
       <div class="mb-10 text-center">
@@ -43,10 +40,8 @@ async function onSubmit() {
         >
           <AppIcon name="moon" class="h-8 w-8 text-white" />
         </div>
-        <h1 class="text-2xl font-bold tracking-tight">SleepSmart</h1>
-        <p class="mt-1 text-sm text-muted">
-          🌙 ติดตามการนอน · 🏠 บ้านอัจฉริยะ
-        </p>
+        <h1 class="text-2xl font-bold tracking-tight">Aura Sense</h1>
+        <p class="mt-1 text-sm text-muted">🌙 ติดตามการนอน · 🏠 บ้านอัจฉริยะ</p>
       </div>
 
       <form class="space-y-4" @submit.prevent="onSubmit">
@@ -84,10 +79,7 @@ async function onSubmit() {
           </div>
         </label>
 
-        <p
-          v-if="error"
-          class="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600"
-        >
+        <p v-if="error" class="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-600">
           {{ error }}
         </p>
 
