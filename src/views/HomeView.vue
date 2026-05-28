@@ -44,6 +44,39 @@ function fmtHours(h: number) {
   return `${hr} ชม. ${min} นาที`;
 }
 
+// Sleep cycle planner. A full cycle is ~90 min; we assume ~15 min to fall asleep.
+const SLEEP_CYCLE_MIN = 90;
+const FALL_ASLEEP_MIN = 15;
+
+// Today's sunrise if still ahead, otherwise tomorrow's (drift over 24h is seconds).
+const nextSunrise = computed<Date | null>(() => {
+  if (!sunrise.value) return null;
+  const t = sunrise.value.getTime();
+  return t > now.value.getTime()
+    ? sunrise.value
+    : new Date(t + 24 * 60 * 60 * 1000);
+});
+
+const sleepPlan = computed(() => {
+  const wakeBy = nextSunrise.value;
+  if (!wakeBy) {
+    return { count: 0, totalHours: 0, wakeTimes: [] as Date[], lastWake: null as Date | null };
+  }
+  const sleepStartMs = now.value.getTime() + FALL_ASLEEP_MIN * 60_000;
+  const availableMin = (wakeBy.getTime() - sleepStartMs) / 60_000;
+  const count = Math.max(0, Math.floor(availableMin / SLEEP_CYCLE_MIN));
+  const wakeTimes = Array.from(
+    { length: count },
+    (_, i) => new Date(sleepStartMs + (i + 1) * SLEEP_CYCLE_MIN * 60_000),
+  );
+  return {
+    count,
+    totalHours: (count * SLEEP_CYCLE_MIN) / 60,
+    wakeTimes,
+    lastWake: wakeTimes[wakeTimes.length - 1] ?? null,
+  };
+});
+
 const activeCount = computed(() => devices.value.filter((d) => d.on).length);
 </script>
 
@@ -118,6 +151,48 @@ const activeCount = computed(() => devices.value.filter((d) => d.on).length);
         </div>
       </section>
     </div>
+
+    <!-- Sleep cycles until sunrise -->
+    <section
+      v-if="sleepPlan.lastWake"
+      class="mb-6 overflow-hidden rounded-3xl border border-border bg-surface p-5"
+    >
+      <div class="mb-3 flex items-center gap-2 text-sm text-muted">
+        🌙 รอบการนอนจนถึงพระอาทิตย์ขึ้น
+      </div>
+      <div class="flex items-end justify-between">
+        <div>
+          <p class="text-4xl font-bold leading-none">
+            {{ sleepPlan.count }}
+            <span class="text-base font-normal text-muted">รอบ</span>
+          </p>
+          <p class="mt-2 text-sm text-muted">
+            ถ้าหลับตอนนี้ จะได้นอนประมาณ {{ fmtHours(sleepPlan.totalHours) }}
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-muted">ตื่นรอบสุดท้าย</p>
+          <p class="text-lg font-semibold text-accent">
+            {{ fmtTime(sleepPlan.lastWake) }}
+          </p>
+          <p class="mt-1 text-xs text-muted">🌅 {{ fmtTime(nextSunrise) }}</p>
+        </div>
+      </div>
+      <div class="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1">
+        <span
+          v-for="(t, i) in sleepPlan.wakeTimes"
+          :key="i"
+          class="shrink-0 rounded-full px-3 py-1 text-xs"
+          :class="
+            i === sleepPlan.wakeTimes.length - 1
+              ? 'border border-accent/40 bg-accent/10 text-accent'
+              : 'bg-bg/50 text-muted'
+          "
+        >
+          รอบ {{ i + 1 }} · {{ fmtTime(t) }}
+        </span>
+      </div>
+    </section>
 
     <!-- Smart home devices -->
     <section>
