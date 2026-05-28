@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+ * Map Tailwind color utilities (bg-bg, text-muted, from-accent, …) to runtime
+ * CSS variables. `@theme inline` keeps the reference dynamic, so overriding the
+ * --c-* variables under a [data-theme] selector re-tints the entire app — no
+ * per-element class swapping needed when the time of day changes.
+ */
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface2: var(--c-surface2);
+  --color-border: var(--c-border);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-accent: var(--c-accent);
+  --color-accent2: var(--c-accent2);
+}
+
+/*
+ * Modern, bright palettes — clean white cards on a softly-tinted background
+ * with vibrant accent gradients. Each time of day shifts the tint and accent
+ * hue while staying light and airy.
+ */
+
+/* Night — calm bright lavender (default + pre-JS fallback). */
+:root,
+[data-theme="night"] {
+  --c-bg: #f3f1fb;
+  --c-surface: #ffffff;
+  --c-surface2: #ece8fb;
+  --c-border: #e3dff4;
+  --c-text: #1e1b3a;
+  --c-muted: #6b6790;
+  --c-faint: #aaa6c8;
+  --c-accent: #7c5cfc;
+  --c-accent2: #a855f7;
+  color-scheme: light;
+}
+
+/* Dawn — fresh peach warming toward rose. */
+[data-theme="dawn"] {
+  --c-bg: #fff3f5;
+  --c-surface: #ffffff;
+  --c-surface2: #ffe5ea;
+  --c-border: #ffd7df;
+  --c-text: #3a1f2a;
+  --c-muted: #9c6b7e;
+  --c-faint: #d8a3b3;
+  --c-accent: #fb6f92;
+  --c-accent2: #ff8fab;
+  color-scheme: light;
+}
+
+/* Day — bright, airy sky blue → cyan. */
+[data-theme="day"] {
+  --c-bg: #eef6ff;
+  --c-surface: #ffffff;
+  --c-surface2: #ddeeff;
+  --c-border: #cfe3fb;
+  --c-text: #0f2444;
+  --c-muted: #51688c;
+  --c-faint: #9cb4d6;
+  --c-accent: #2e90fa;
+  --c-accent2: #06b6d4;
+  color-scheme: light;
+}
+
+/* Dusk — warm coral sunset glow. */
+[data-theme="dusk"] {
+  --c-bg: #fff6ec;
+  --c-surface: #ffffff;
+  --c-surface2: #ffe9d4;
+  --c-border: #ffdcbd;
+  --c-text: #3a2410;
+  --c-muted: #9c7449;
+  --c-faint: #dcae80;
+  --c-accent: #ff8a3d;
+  --c-accent2: #ff5d8f;
+  color-scheme: light;
+}
+
+html {
+  background: var(--c-bg);
+}
+
+/*
+ * Cross-fade colors when the palette changes. Low specificity so any element
+ * carrying a Tailwind `transition` utility (toggles, buttons) keeps its own
+ * timing; everything else eases smoothly between time-of-day themes.
+ */
+body * {
+  transition:
+    background-color 0.6s ease,
+    border-color 0.6s ease,
+    color 0.6s ease;
+}

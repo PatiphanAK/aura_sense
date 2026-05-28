@@ -1,0 +1,106 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { storeToRefs } from "pinia";
+import { useSleepStore } from "@/stores/sleep";
+import AppIcon from "@/components/AppIcon.vue";
+
+const sleep = useSleepStore();
+const { week, avgHours, avgScore, bestNight } = storeToRefs(sleep);
+
+const maxHours = computed(() => Math.max(...week.value.map((n) => n.hours), 8));
+
+function barColor(score: number) {
+  if (score >= 80) return "#a78bfa";
+  if (score >= 65) return "#7c8cf0";
+  return "#4f5680";
+}
+
+const stats = computed(() => [
+  {
+    icon: "clock",
+    label: "เฉลี่ยต่อคืน",
+    value: `${avgHours.value.toFixed(1)} ชม.`,
+  },
+  { icon: "heart", label: "คะแนนเฉลี่ย", value: `${avgScore.value}` },
+  {
+    icon: "trend",
+    label: "คืนที่ดีที่สุด",
+    value: `${bestNight.value.score}`,
+    sub: bestNight.value.label,
+  },
+]);
+</script>
+
+<template>
+  <div class="mx-auto w-full max-w-md px-5 pt-12 md:max-w-4xl md:px-8">
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold">📊 แดชบอร์ด</h1>
+      <p class="text-sm text-muted">ภาพรวมการนอน 7 วันล่าสุด</p>
+    </header>
+
+    <!-- Stat cards -->
+    <div class="mb-6 grid grid-cols-3 gap-3">
+      <div
+        v-for="s in stats"
+        :key="s.label"
+        class="rounded-2xl border border-border bg-surface p-3"
+      >
+        <AppIcon :name="s.icon" class="mb-2 h-5 w-5 text-accent" />
+        <p class="text-lg font-bold leading-tight">{{ s.value }}</p>
+        <p class="text-[11px] text-muted">
+          {{ s.label }}<template v-if="s.sub"> · {{ s.sub }}</template>
+        </p>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <!-- Weekly chart -->
+      <section class="rounded-3xl border border-border bg-surface p-5">
+        <h2 class="mb-4 text-sm font-semibold text-muted">📈 ชั่วโมงการนอนรายวัน</h2>
+        <div class="flex h-40 items-end justify-between gap-2">
+          <div v-for="n in week" :key="n.date" class="flex flex-1 flex-col items-center gap-2">
+            <span class="text-[10px] text-muted">{{ n.hours.toFixed(1) }}</span>
+            <div class="flex w-full flex-1 items-end">
+              <div
+                class="w-full rounded-t-lg transition-all duration-500"
+                :style="{
+                  height: `${(n.hours / maxHours) * 100}%`,
+                  background: barColor(n.score),
+                }"
+              />
+            </div>
+            <span class="text-[11px] text-muted">{{ n.label }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sleep stage breakdown of last night -->
+      <section class="rounded-3xl border border-border bg-surface p-5">
+        <h2 class="mb-4 text-sm font-semibold text-muted">🌙 รายละเอียดแต่ละคืน</h2>
+        <ul class="space-y-3">
+          <li
+            v-for="n in [...week].reverse()"
+            :key="n.date"
+            class="flex items-center justify-between"
+          >
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-9 w-9 items-center justify-center rounded-xl text-xs font-semibold"
+                :style="{ background: barColor(n.score) + '22', color: barColor(n.score) }"
+              >
+                {{ n.label }}
+              </span>
+              <div>
+                <p class="text-sm font-medium">{{ n.hours.toFixed(1) }} ชม.</p>
+                <p class="text-[11px] text-muted">ลึก {{ n.deepMin }}น · REM {{ n.remMin }}น</p>
+              </div>
+            </div>
+            <span class="text-sm font-bold" :style="{ color: barColor(n.score) }">
+              {{ n.score }}
+            </span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</template>
